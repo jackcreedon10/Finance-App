@@ -1,0 +1,16 @@
+# Local dev config for the Supabase CLI. Link to the hosted project with:
+#   supabase link --project-ref trcciinzwbizoyuvtvjs
+project_id = "finance-app"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+
+[functions.plaid-webhook]
+verify_jwt = false

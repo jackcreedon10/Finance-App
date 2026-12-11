@@ -1,0 +1,11 @@
+{
+  "name": "@finance/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Typed calls to Edge Functions, shared by web and mobile.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "devDependencies": { "@finance/config": "workspace:*", "typescript": "^5.9.3" }
+}

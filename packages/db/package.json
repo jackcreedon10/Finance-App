@@ -1,0 +1,11 @@
+{
+  "name": "@finance/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generated Supabase types and zod schemas.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "devDependencies": { "@finance/config": "workspace:*", "typescript": "^5.9.3" }
+}

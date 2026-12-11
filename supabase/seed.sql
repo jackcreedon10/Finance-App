@@ -1,0 +1,2 @@
+-- Local fixtures only. Never real accounts, names or numbers.
+-- System categories ship as a migration (needed in production), not here.
