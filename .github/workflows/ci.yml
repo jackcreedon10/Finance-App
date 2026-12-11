@@ -29,7 +29,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno test --allow-env --allow-net=localhost supabase/functions/_tests/
+      - run: deno test --allow-env --allow-net=localhost _tests/
+        working-directory: supabase/functions
 
   database:
     runs-on: ubuntu-latest
