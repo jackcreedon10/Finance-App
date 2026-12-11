@@ -72,7 +72,7 @@ schema thread's migrations in `/supabase/migrations/`.
 3. Web: `npm i react-plaid-link`. Add the Plaid Link script domain (`cdn.plaid.com`) to your CSP.
 4. Test in Sandbox with `user_good` / `pass_good`, then fire a webhook with
    `/sandbox/item/fire_webhook` (code `SYNC_UPDATES_AVAILABLE`).
-5. Run tests: `deno test --allow-env --allow-net=localhost supabase/functions/_tests/`
+5. Run tests: `cd supabase/functions && deno test --allow-env --allow-net=localhost _tests/`
 
 **Rotating the token key:** add `PLAID_TOKEN_KEY_V2`, set `PLAID_TOKEN_KEY_CURRENT=2`. New tokens
 use v2, old ones still open with v1. Re-encrypt old rows with a one-off script, then remove v1.
