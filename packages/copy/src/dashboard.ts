@@ -1,0 +1,66 @@
+// Dashboard, Spending and Accounts copy. Calm, plain, no shaming.
+
+export const dashboardCopy = {
+  tabs: { home: "Home", spending: "Spending", accounts: "Accounts" },
+  netWorth: {
+    title: "Net worth",
+    explain: "What you own minus what you owe.",
+    own: "You own",
+    owe: "You owe",
+    up: (amount: string, days: number) => `Up ${amount} in the last ${days} days`,
+    down: (amount: string, days: number) => `Down ${amount} in the last ${days} days`,
+    flat: (days: number) => `About the same as ${days} days ago`,
+    noHistory: "We'll show how this changes over time after a few days.",
+  },
+  spending: {
+    title: "Spending",
+    thisMonth: "Spent this month",
+    soFar: (month: string) => `${month} so far`,
+    vsLastMonth: {
+      less: (amount: string) => `${amount} less than this point last month`,
+      more: (amount: string) => `${amount} more than this point last month`,
+      same: "About the same as this point last month",
+    },
+    topCategories: "Where it went",
+    seeAll: "See all spending",
+    empty: "No spending yet this month.",
+    monthTotal: "Total spent",
+    income: "Money in",
+    transactions: "Transactions",
+    allCategories: "All categories",
+    showAll: "Show all",
+    noTransactions: "No transactions in this month.",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    share: (pct: number) => `${pct}% of spending`,
+  },
+  cashFlow: {
+    title: "Money in and out",
+    explain: "Last 6 months. Transfers between your own accounts don't count.",
+    moneyIn: "In",
+    moneyOut: "Out",
+    net: {
+      saved: (amount: string) => `You kept ${amount} this month`,
+      over: (amount: string) => `You spent ${amount} more than came in this month`,
+    },
+  },
+  accounts: {
+    title: "Accounts",
+    seeAll: "See all accounts",
+    groups: {
+      cash: "Cash",
+      credit: "Credit cards",
+      loan: "Loans",
+      investment: "Investments",
+      other: "Other",
+    },
+    countsInSafeToSpend: "Counts in Safe to spend",
+    updated: (when: string) => `Updated ${when}`,
+    empty: "No accounts linked yet.",
+    available: (amount: string) => `${amount} available`,
+    limit: (amount: string) => `${amount} limit`,
+  },
+  safeToSpendCompact: {
+    title: "Safe to spend",
+  },
+} as const;

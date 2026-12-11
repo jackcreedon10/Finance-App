@@ -111,3 +111,41 @@ Deno.test("webhook signature: valid, tampered, stale, missing", async () => {
     restore();
   }
 });
+
+Deno.test("hosted link: reads the newest finished session, falls back to on_success, null while pending", async () => {
+  const { parseHostedLinkResult } = await import("../_shared/link-item.ts");
+  assertEquals(parseHostedLinkResult({ link_sessions: [{ finished_at: null, results: null }] }), null);
+  assertEquals(parseHostedLinkResult({}), null);
+
+  const out = parseHostedLinkResult({
+    link_sessions: [
+      { results: { item_add_results: [{ public_token: "public-old", accounts: [], institution: null }] } },
+      {
+        results: {
+          item_add_results: [{
+            public_token: "public-new",
+            accounts: [{ mask: "0000" }, { mask: null }],
+            institution: { name: "First Platypus Bank", institution_id: "ins_109508" },
+          }],
+        },
+      },
+    ],
+  });
+  assertEquals(out, {
+    publicToken: "public-new",
+    institution: { id: "ins_109508", name: "First Platypus Bank" },
+    accounts: [{ mask: "0000" }, { mask: null }],
+  });
+
+  const legacy = parseHostedLinkResult({
+    link_sessions: [{ on_success: { public_token: "public-legacy", metadata: { accounts: [{ mask: "1111" }] } } }],
+  });
+  assertEquals(legacy, { publicToken: "public-legacy", institution: null, accounts: [{ mask: "1111" }] });
+});
+
+Deno.test("hosted link: link token hash is stable hex", async () => {
+  const { sha256Hex } = await import("../_shared/link-item.ts");
+  const h = await sha256Hex("link-sandbox-fixture");
+  assert(/^[0-9a-f]{64}$/.test(h));
+  assertEquals(h, await sha256Hex("link-sandbox-fixture"));
+});
