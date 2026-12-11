@@ -1,24 +1,18 @@
 import Link from "next/link";
+import { NavTabs } from "@/components/shell/NavTabs";
 
-const TABS = [
-  { href: "/home", label: "Home" },
-  { href: "/activity", label: "Activity" },
-  { href: "/plan", label: "Plan" },
-  { href: "/ask", label: "Ask" },
-];
-
-/** Signed-in shell: four tabs, and Ask reachable from anywhere. */
+/** Signed-in shell: four tabs, Settings, and Ask reachable from anywhere. */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div>
-      <nav aria-label="Main">
-        {TABS.map((t) => (
-          <Link key={t.href} href={t.href}>{t.label}</Link>
-        ))}
-        <Link href="/settings">Settings</Link>
-      </nav>
-      <main>{children}</main>
-      <Link href="/ask" aria-label="Ask about your money">Ask</Link>
+    <div className="shell">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <header className="topbar">
+        <Link href="/home" className="brand">Finance App</Link>
+        <NavTabs />
+        <Link href="/settings" className="topbar-link">Settings</Link>
+      </header>
+      <main id="main" className="content">{children}</main>
+      <Link href="/ask" className="ask-fab" aria-label="Ask about your money">Ask</Link>
     </div>
   );
 }

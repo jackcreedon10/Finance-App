@@ -22,3 +22,25 @@ export function add(...values: Cents[]): Cents {
 export function formatUsd(value: Cents): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value / 100);
 }
+
+/**
+ * Convert a money value from Postgres/PostgREST (numeric arrives as a number,
+ * or a string in some drivers) to cents. null stays null.
+ */
+export function toCents(value: number | string | null | undefined): Cents | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = typeof value === "string" ? Number(value) : value;
+  if (!Number.isFinite(n)) throw new RangeError(`Not a money value: ${String(value)}`);
+  return fromDecimal(n);
+}
+
+/** Format whole dollars when there are no cents ("$1,200"), else with cents. */
+export function formatUsdShort(value: Cents): string {
+  const whole = value % 100 === 0;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(value / 100);
+}
