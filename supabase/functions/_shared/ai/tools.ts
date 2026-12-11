@@ -650,31 +650,26 @@ async function getBudget(ctx: ToolContext, input: Input) {
 
 async function getNetWorth(ctx: ToolContext, input: Input) {
   const since = date(input, "since", false);
-  const accounts = (await ctx.repo.accounts()).filter((a) => !a.is_hidden);
-  let assets = 0;
-  let debts = 0;
-  for (const a of accounts) {
-    const bal = toCents(a.current_balance);
-    if (a.type === "credit" || a.type === "loan") debts += bal;
-    else assets += bal;
-    ctx.cite({ type: "account", id: a.id });
+  const days = since ? Math.max(1, Math.ceil((Date.parse(ctx.today) - Date.parse(since)) / 86_400_000) + 7) : 1;
+  const nw = await ctx.repo.netWorth(Math.min(days, 3650));
+  if (!nw || nw.accounts_counted === 0) {
+    return { available: false, reason: "No accounts are linked yet, so there is no net worth to show. Offer to link an account." };
   }
+  const now = toCents(nw.net_worth);
   const result: Record<string, unknown> = {
+    available: true,
     as_of: ctx.today,
-    assets: fmt(assets),
-    debts: fmt(debts),
-    net_worth: fmt(assets - debts),
-    note: "Uses current balances of visible linked accounts. Assets the user hasn't linked (like a home or car) aren't included.",
+    assets: fmt(toCents(nw.assets)),
+    debts: fmt(toCents(nw.liabilities)),
+    net_worth: fmt(now),
+    accounts_counted: nw.accounts_counted,
+    note: "Uses current balances of all linked accounts (hidden ones too). Things the user hasn't linked, like a home or car, aren't included.",
   };
   if (since) {
-    const history = await ctx.repo.netWorth(addDays(since, -7), since);
-    const then = history.at(-1);
-    if (then) {
-      const before = toCents(then.net_worth);
-      result.compared_to = { date: then.as_of, net_worth: fmt(before), change: fmt(assets - debts - before) };
-    } else {
-      result.compared_to = { date: since, note: "No net worth history saved for that date yet." };
-    }
+    const then = nw.history.filter((h) => h.as_of <= since).at(-1);
+    result.compared_to = then
+      ? { date: then.as_of, net_worth: fmt(toCents(then.net_worth)), change: fmt(now - toCents(then.net_worth)) }
+      : { date: since, note: "No net worth history saved for that date yet." };
   }
   return result;
 }

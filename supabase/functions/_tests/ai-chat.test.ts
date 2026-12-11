@@ -80,7 +80,11 @@ function fakeRepo(overrides: Partial<Repo> = {}): Repo {
       ]),
     budgetFor: () =>
       Promise.resolve({ id: "b1", period_start: "2026-11-01", status: "active", lines: [{ category_id: "c-food", amount: 200 }] }),
-    netWorth: () => Promise.resolve([{ as_of: "2026-11-01", assets: 2000, liabilities: 500, net_worth: 1500 }]),
+    netWorth: () =>
+      Promise.resolve({
+        assets: 2500.55, liabilities: 300.1, net_worth: 2200.45, accounts_counted: 2,
+        history: [{ as_of: "2026-10-25", net_worth: 1400 }, { as_of: "2026-11-01", net_worth: 1500 }, { as_of: "2026-11-05", net_worth: 1600 }],
+      }),
     safeToSpend: () =>
       Promise.resolve({
         amount: 812.4, cash: 2500.55, bills_due: 1200, goal_set_aside: 150, buffer: 338.15, period_end: "2026-12-19",

@@ -11,7 +11,7 @@ The assistant answers questions about the user's own money. It is **read-only** 
 
 ## Tools (`_shared/ai/tools.ts`)
 
-`get_safe_to_spend` (calls `public.get_safe_to_spend()`, the same RPC as the home screen), `get_accounts`, `get_spending_summary`, `get_transactions`, `get_recurring`, `get_goals`, `get_budget`, `get_net_worth`, `calculate`.
+`get_safe_to_spend` (calls `public.get_safe_to_spend()`, the same RPC as the home screen), `get_accounts`, `get_spending_summary`, `get_transactions`, `get_recurring`, `get_goals`, `get_budget`, `get_net_worth` (calls `public.get_net_worth()`, also shared with the home screen), `calculate`.
 
 - **Numbers come from code.** Tools compute in integer cents and return formatted strings the model quotes. `calculate` does any extra arithmetic, so the model never does math in its head.
 - **RLS applies.** Tools read through a Supabase client that carries the user's JWT. Only message writes use the service role, scoped by `user_id`.

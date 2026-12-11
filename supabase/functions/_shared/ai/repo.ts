@@ -73,11 +73,13 @@ export interface BudgetRow {
   lines: { category_id: string; amount: number }[];
 }
 
-export interface NetWorthRow {
-  as_of: string;
+/** Shape of public.get_net_worth(p_days) (owned by the home screen migration). */
+export interface NetWorthResult {
   assets: number;
   liabilities: number;
   net_worth: number;
+  accounts_counted: number;
+  history: { as_of: string; net_worth: number }[];
 }
 
 /** Shape of public.get_safe_to_spend() (owned by the home screen migration). */
@@ -111,7 +113,8 @@ export interface Repo {
   recurring(): Promise<RecurringRow[]>;
   goals(): Promise<GoalRow[]>;
   budgetFor(periodStart: string): Promise<BudgetRow | null>;
-  netWorth(start: string, end: string): Promise<NetWorthRow[]>;
+  /** Same RPC the home screen uses, so both show the same number. */
+  netWorth(days: number): Promise<NetWorthResult | null>;
   safeToSpend(): Promise<SafeToSpendResult | null>;
 }
 
@@ -236,22 +239,21 @@ export function supabaseRepo(db: SupabaseClient): Repo {
       };
     },
 
-    async netWorth(start, end) {
-      const rows = check(
-        await db
-          .from("net_worth_snapshots")
-          .select("as_of, assets, liabilities, net_worth")
-          .gte("as_of", start)
-          .lte("as_of", end)
-          .order("as_of"),
-        "net worth history",
-      ) as Record<string, unknown>[];
-      return rows.map((r) => ({
-        as_of: String(r.as_of),
-        assets: n(r.assets),
-        liabilities: n(r.liabilities),
-        net_worth: n(r.net_worth),
-      }));
+    async netWorth(days) {
+      const { data, error } = await db.rpc("get_net_worth", { p_days: days });
+      if (error) throw new RepoError("Could not work out net worth");
+      if (!data) return null;
+      const d = data as Record<string, unknown>;
+      return {
+        assets: n(d.assets),
+        liabilities: n(d.liabilities),
+        net_worth: n(d.net_worth),
+        accounts_counted: n(d.accounts_counted),
+        history: ((d.history as Record<string, unknown>[]) ?? []).map((h) => ({
+          as_of: String(h.as_of),
+          net_worth: n(h.net_worth),
+        })),
+      };
     },
 
     async safeToSpend() {
