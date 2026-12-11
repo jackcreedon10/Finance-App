@@ -84,9 +84,14 @@ export function spendingPace(spentSoFar: Cents, flows: MonthFlow[], today: strin
   const daysInMonth = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
   const dayOfMonth = d.getUTCDate();
   if (spentSoFar <= 0 && fullMonths(flows, today).length === 0) return null;
-  const projected = Math.round((Math.max(spentSoFar, 0) / dayOfMonth) * daysInMonth);
   const typicalMonths = fullMonths(flows, today).filter((m) => m.spending > 0);
   const typical = typicalMonths.length ? Math.round(avg(typicalMonths.map((m) => m.spending))) : null;
+  // With a usual month to go on, assume the rest of the month runs at the usual daily rate. That
+  // keeps rent or a big bill early in the month from blowing up the estimate. Without one, scale
+  // up what's been spent so far.
+  const spent = Math.max(spentSoFar, 0);
+  const remaining = daysInMonth - dayOfMonth;
+  const projected = typical !== null ? Math.round(spent + (typical / daysInMonth) * remaining) : Math.round((spent / dayOfMonth) * daysInMonth);
   return { spentSoFar, projected: projected as Cents, typical: typical as Cents | null, dayOfMonth, daysInMonth };
 }
 
